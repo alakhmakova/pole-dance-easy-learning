@@ -36,7 +36,8 @@ Every element has an illustration and is explained with the official IPSF Code o
 - **React 19** (components, props, state, effects, conditional rendering)
 - **React Router** (`BrowserRouter`, `Routes`, `Link`, `Navigate`, `useParams`)
 - **Vite** (development server and build)
-- **JavaScript:** `fetch` with `async`/`await`, `Promise.all`, array methods (`map`, `filter`, `find`, `findIndex`, `includes`), `localStorage`
+- **Supabase** as the backend: a PostgreSQL database with Row Level Security, used from React with `@supabase/supabase-js`
+- **JavaScript:** `async`/`await`, `fetch`, `Promise.all`, array methods (`map`, `filter`, `find`, `findIndex`, `includes`), `localStorage`
 - **HTML5** (semantic tags: `header`, `main`, `section`, `nav`, `footer`, `table`) and **CSS3** (Grid, Flexbox, media queries, custom properties), one CSS file per component
 - **ESLint**
 - **Vercel** for deployment
@@ -49,6 +50,20 @@ You need [Node.js](https://nodejs.org/en) (version 20.19 or newer).
 git clone https://github.com/alakhmakova/pole-dance-easy-learning.git
 cd pole-dance-easy-learning
 npm install
+```
+
+The site loads its data from Supabase, so it needs two settings. Create a file `.env.local`
+in the project folder (next to `package.json`):
+
+```text
+VITE_SUPABASE_URL=https://<project-id>.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+Both values are in the Supabase dashboard (**Connect** button). The file is not in Git (`.gitignore` has `*.local`).
+How to create your own Supabase project with the same tables and data: [docs/supabase.md](docs/supabase.md).
+
+```bash
 npm run dev
 ```
 
@@ -66,24 +81,29 @@ Other commands:
 
 ```text
 public/
-  data/            categories.json and elements.json: the content of the site
-  images/          category and element pictures (their paths are written in the JSON files)
+  data/            categories.json and elements.json: the first version of the content (the site now reads Supabase)
+  images/          category and element pictures (their paths are written in the data)
 src/
   assets/images/   logo, leaves, flowers and other decorations imported by components
   components/      reusable parts: Header, Footer, Hero, CategoryCard, ElementRow, SearchBox, Filters...
   pages/           CatalogPage, CategoryPage, ElementPage (one per route)
-  api.js           loads the JSON data with fetch
+  api.js           loads the data: the newest published release from Supabase
+  supabase.js      the Supabase client (project URL and publishable key from .env.local)
   storage.js       reads and saves bought and mastered elements in localStorage
   utils.js         small shared helpers: difficulty level, search match
   App.jsx          the routes of the site
-docs/              learning log, routing notes, screenshots
+supabase/
+  setup.sql        creates the tables, access rules and first data in a new Supabase project
+docs/              learning log, routing notes, Supabase and project setup guides, screenshots
 ```
 
 ## Screenshots
 
 ### Page states
 
-Every page loads its data from JSON files, so every page goes through the same states.
+Every page loads its data, so every page goes through the same states.
+The screenshots were taken when the data still came from JSON files, so the tables below name `categories.json` and `elements.json`;
+now the same data comes from Supabase and the states are the same.
 They are always listed in this order:
 
 1. **Loading:** the data is on its way.
@@ -204,6 +224,23 @@ one clear goal: **learn the basics of React by building this project.**
        `findIndex` for previous / next element, counting owned and mastered elements;
      - **routing:** routes with a parameter (`/category/:id`), `useParams`, `Link` and `Navigate`.
 
+## Backend: Supabase
+
+In Project 2 the content lived in JSON files inside the code. For the admin part (Project 4) the data
+has to live outside the code, so that the owner can change it in the browser and the site shows the changes.
+The site now uses [Supabase](https://supabase.com) as its backend:
+
+- **the admin part** (in progress) will sign in, edit a draft of the categories and elements, upload pictures
+  and click **Publish**;
+- **Publish** saves a snapshot of the draft in the table `releases`;
+- **the site for students** reads the newest release, so it never shows unfinished changes.
+
+The components did not change: they still call the same functions in `src/api.js`, and only `api.js` now
+reads from Supabase instead of the JSON files. This also keeps the way open to my own backend later:
+then only `api.js` will change again.
+
+Why and how, step by step: [docs/supabase.md](docs/supabase.md).
+
 ## What's next
 
 As a project for learning the basics of React, I consider this project done. As a real website for
@@ -229,6 +266,8 @@ The sections below explain how the main features work in the code, step by step.
 
 More documentation:
 
+- [Creating a React project from scratch](docs/react-project-setup.md)
+- [Supabase: why the site has a backend, setup and the changes in api.js](docs/supabase.md)
 - [Routing: why BrowserRouter, and Link instead of a](docs/routing.md)
 - [Learning log: documentation behind each commit](docs/learning-log.md)
 - [Event handlers: passing a function, not calling it](docs/event-handlers.md)
@@ -462,5 +501,5 @@ Read more: [Link](https://reactrouter.com/api/components/Link), [Navigate](https
 
 ## Development notes
 
-- **StrictMode** (in `src/main.jsx`) is a React helper for development only. It shows nothing on the page. It runs components and effects twice on purpose, so bugs show up early. That is why in `npm run dev` the browser console can show the same log or error twice and `categories.json` is requested twice. The built site (Vercel) is not affected. [React docs: StrictMode](https://react.dev/reference/react/StrictMode)
+- **StrictMode** (in `src/main.jsx`) is a React helper for development only. It shows nothing on the page. It runs components and effects twice on purpose, so bugs show up early. That is why in `npm run dev` the browser console can show the same log or error twice and every data request is made twice. The built site (Vercel) is not affected. [React docs: StrictMode](https://react.dev/reference/react/StrictMode)
 - **vercel.json** tells Vercel to return `index.html` for every address. The site uses BrowserRouter, so pages like `/category/flexibility` exist only inside React, not as files on the server. Without this rule, refreshing such a page or opening its link directly would give a 404 error. In `npm run dev` Vite does this by itself. More in [docs/routing.md](docs/routing.md).

@@ -1,8 +1,50 @@
-// Functions that load data for the site.
-// Both versions below do the same job and both return a Promise.
+// Functions that load data for the site from Supabase.
+import { supabase } from './supabase';
+
+// Loads the latest published version of the site from Supabase (the newest row in releases) and returns its siteData:
+// a ready JavaScript object { categories: [...], elements: [...] }.
+async function getPublished() {
+
+    const { data, error } = await supabase
+        .from('releases')                             // which table
+        .select('siteData')                           // which columns ('*' = all)
+        .order('createdAt', { ascending: false })     // newest first
+        .limit(1)                                     // only 1 row
+        .single();                                    // return one object, not an array
+
+    if (error) throw error;
+
+    return data.siteData;
+
+}
+
+export async function getCategories() {
+    const siteData = await getPublished();
+    return siteData.categories;
+}
+
+export async function getAllElements() {
+    const siteData = await getPublished();
+    return siteData.elements;
+}
+
+// Returns the elements of one category; an empty array if the category has none.
+// An empty list is not an error here: CategoryPage checks the length and shows the message.
+export async function getElements(categoryId) {
+    return (await getAllElements()).filter(element => element.categoryId === categoryId);
+}
+
+// Returns the category with this id, or undefined if there is none.
+// "Not found" is not an error here: CategoryPage checks for undefined and shows the message.
+export async function getCategory(id) {
+    return (await getCategories()).find(category => category.id === id);
+}
+
+// Old versions (before Supabase): loading the data from the JSON files in public/data with fetch.
+// Kept as an example of fetch, not used. Both versions do the same job and both return a Promise.
 // The component calls them the same way: getCategories().then(data => ...)
 
-// VERSION 1 (used): async/await
+/* // VERSION 1: async/await
 // - "async" lets you use "await" inside and makes the function return a Promise.
 // - "await" waits until the Promise is done and gives you its result
 export async function getCategories() {
@@ -33,7 +75,7 @@ export async function getAllElements() {
 //   otherwise it returns undefined. Without { } (one expression) the return is automatic:
 //   response => response.json()
 // - Never mix .then and await in one function: pick one style.
-/*
+
 export function getCategories() {
     return fetch("/data/categories.json")
         .then(response => {
@@ -45,22 +87,12 @@ export function getCategories() {
 }
 */
 
-// Returns the category with this id, or undefined if there is none.
-// "Not found" is not an error here: CategoryPage checks for undefined and shows the message.
-export async function getCategory(id) {
-    const categories = await getCategories();
-    return categories.find(category => category.id === id);
-}
-
-// Returns the elements of one category; an empty array if the category has none.
-// An empty list is not an error here: CategoryPage checks the length and shows the message.
-export async function getElements(categoryId) {
+// Old getElements (before Supabase), not used.
+/*export async function getElements(categoryId) {
     const response = await fetch("/data/elements.json");
     if (!response.ok) {
         throw new Error('Could not load elements');
     }
     const elements = await response.json();
     return elements.filter(element => element.categoryId === categoryId);
-}
-
-
+}*/
