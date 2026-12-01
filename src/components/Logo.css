@@ -1,0 +1,35 @@
+/* Logo: picture + site name + tagline. Parents may change the size (see Footer.css). */
+.logo {
+    line-height: 1;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    text-decoration: none;
+    color: var(--text);
+    /* The logo text never breaks into two lines. */
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.logo img {
+    width: 48px;
+    height: 70px;
+}
+
+.logo p {
+    margin: 0;
+}
+
+.site-name {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.site-tagline {
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 15px;
+    color: var(--accent);
+    margin-top: 3px;
+}

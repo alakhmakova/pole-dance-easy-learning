@@ -269,6 +269,7 @@ More documentation:
 - [Creating a React project from scratch](docs/react-project-setup.md)
 - [Supabase: why the site has a backend, setup and the changes in api.js](docs/supabase.md)
 - [Routing: why BrowserRouter, and Link instead of a](docs/routing.md)
+- [How to decide what goes into state](docs/deciding-state.md)
 - [Learning log: documentation behind each commit](docs/learning-log.md)
 - [Event handlers: passing a function, not calling it](docs/event-handlers.md)
 

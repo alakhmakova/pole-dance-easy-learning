@@ -1,0 +1,88 @@
+/* Admin top bar: white strip over the whole width, stays on top while the page scrolls. */
+.admin-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 72px;
+    padding: 8px 24px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+}
+
+/* Smaller logo than on the site */
+.admin-header .logo img {
+    width: 34px;
+    height: 50px;
+}
+
+.admin-header .site-name {
+    font-size: 19px;
+}
+
+.admin-header .site-tagline {
+    font-size: 14px;
+}
+
+/* "View site": terracotta pill */
+.admin-view-site {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.admin-view-site:hover {
+    background: var(--accent-hover);
+}
+
+.admin-header-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+/* Publish: olive pill */
+.admin-publish {
+    min-height: 36px;
+    padding: 0 18px;
+    border: 1px solid var(--ok);
+    border-radius: 999px;
+    background: var(--ok);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.admin-publish:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.admin-who {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* Phones: "Admin" is hidden to leave room for the buttons. */
+@media (max-width: 560px) {
+    .admin-header {
+        gap: 10px;
+        padding-inline: 16px;
+    }
+
+    .admin-header .logo-text,
+    .admin-who {
+        display: none;
+    }
+}

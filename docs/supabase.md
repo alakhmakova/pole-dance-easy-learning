@@ -256,6 +256,43 @@ Open the site, then the browser DevTools (**F12**) → **Network**:
 
 In `npm run dev` every request is made twice because of StrictMode. That is normal.
 
+## Where the ready-made Supabase functions come from
+
+The code does not check passwords, store tokens or talk to the database over HTTP by itself.
+All of this is done by the library **`@supabase/supabase-js`** (installed with `npm install @supabase/supabase-js`).
+`src/supabase.js` creates one **client** with `createClient(url, key)` and exports it as `supabase`.
+Every function below is a method of this client, described in the
+[Supabase JavaScript reference](https://supabase.com/docs/reference/javascript/introduction).
+
+There are two groups:
+
+- `supabase.from(...)`: the **database**. It builds a request to a table, Supabase runs it in PostgreSQL
+  and checks GRANT and Row Level Security.
+- `supabase.auth...`: **Auth**, signing in and out. Supabase checks the email and password on its server
+  and keeps the result (the **session**) in the browser.
+
+| Function | Where it is used | What it does | Docs |
+| --- | --- | --- | --- |
+| `createClient(url, key)` | `src/supabase.js` | Creates the connection to the project. All other calls go through it | [createClient](https://supabase.com/docs/reference/javascript/initializing) |
+| `from('releases').select('siteData')` | `getPublished` in `src/api.js` | Chooses the table and the columns | [select](https://supabase.com/docs/reference/javascript/select) |
+| `.order('createdAt', { ascending: false })` | `getPublished` | Sorts the rows, newest first | [order](https://supabase.com/docs/reference/javascript/order) |
+| `.limit(1)`, `.single()` | `getPublished` | Takes one row and returns it as an object, not an array | [limit](https://supabase.com/docs/reference/javascript/limit), [single](https://supabase.com/docs/reference/javascript/single) |
+| `auth.signInWithPassword({ email, password })` | `AdminLoginPage` | Sends the email and password to Supabase. If they are right, Supabase creates a session and the library saves it in `localStorage` | [signInWithPassword](https://supabase.com/docs/reference/javascript/auth-signinwithpassword) |
+| `auth.getSession()` | `AdminLayout` | Reads the saved session: an object if somebody is signed in, `null` if not. That is why the admin stays signed in after a page reload | [getSession](https://supabase.com/docs/reference/javascript/auth-getsession) |
+| `auth.signOut()` | `AdminSidebar` (Log out) | Ends the session and removes it from the browser | [signOut](https://supabase.com/docs/reference/javascript/auth-signout) |
+
+**Two rules that are true for all of them:**
+
+1. They are `async`: call them with `await` (or `.then`).
+2. They do **not throw** errors. They always return an object `{ data, error }`, and the code must check `error` itself.
+   That is why `getPublished` has `if (error) throw error;` and `AdminLoginPage` has `if (signInError) ...`
+   instead of `try` / `catch`.
+
+**Who may sign in.** Sign-ups are turned off (step 4 above), so `signInWithPassword` works only for users
+that were added by hand in **Authentication → Users**. The session itself only proves *who* the user is;
+what the user may do with the data is decided by GRANT and Row Level Security in the database.
+`AdminLayout` only hides the admin pages from visitors who are not signed in.
+
 ## Errors and what they mean
 
 | What you see | Reason | What to do |

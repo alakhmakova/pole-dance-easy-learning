@@ -1,0 +1,27 @@
+/* Admin page frame: the header on top, then the side menu on the left and the page on the right. */
+.admin-shell {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    min-height: calc(100vh - 72px);
+}
+
+.admin-main {
+    padding: 28px 32px 56px;
+}
+
+/* The content of every admin page is centred and not wider than 1240px. */
+.admin-page {
+    max-width: 1240px;
+    margin-inline: auto;
+}
+
+@media (max-width: 860px) {
+    .admin-shell {
+        grid-template-columns: 1fr;
+        min-height: 0;
+    }
+
+    .admin-main {
+        padding: 20px 16px 40px;
+    }
+}

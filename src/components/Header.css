@@ -10,36 +10,8 @@
     border-bottom: 1px solid var(--line);
 }
 
-.logo {
-    line-height: 1;
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    text-decoration: none;
-    color: var(--text);
-}
-
-.logo img {
-    width: 48px; 
-    height: 70px;
-}
-
 .header p {
     margin: 0;
-}
-
-.site-name {
-    font-family: var(--display);
-    font-size: 22px;
-    font-weight: 600;
-}
-
-.site-tagline {
-    font-family: var(--display);
-    font-style: italic;
-    font-size: 15px;
-    color: var(--accent);
-    margin-top: 3px;
 }
 
 .main-menu {
@@ -58,12 +30,6 @@
 
 .main-menu a:hover {
     color: var(--accent)
-}
-
-/* The logo text never breaks into two lines. */
-.logo {
-    flex-shrink: 0;
-    white-space: nowrap;
 }
 
 /* Menu button: hidden on wide screens, shown on phones instead of the links. */

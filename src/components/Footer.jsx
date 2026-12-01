@@ -1,27 +1,14 @@
-// Link (imported from "react-router") is used instead of a plain <a> for pages inside the site.
-// Write to="/" instead of href="/". A plain <a> reloads the whole site,
-// Link only switches the page, without a reload.
-// About and Contact stay plain <a href="#about"> / <a href="#contact">: they are anchors
+// About and Contact are plain <a href="#about"> / <a href="#contact">: they are anchors
 // that scroll to this footer, not separate pages.
-import { Link } from "react-router";
 import './Footer.css';
-import logoUrl from '../assets/images/logo.svg';
-
-const siteName = "Pole Dance";
-const siteTagline = "Easy Learning";
+import Logo from './Logo';
 
 export default function Footer() {
     return (
         <footer className="footer">
             <div className="container footer-grid">
                 <section id="about" className="footer-col">
-                    <Link to="/" className="logo">
-                        <img src={logoUrl} alt="" />
-                        <div className="logo-text">
-                            <p className="site-name">{siteName}</p>
-                            <p className="site-tagline">{siteTagline}</p>
-                        </div>
-                    </Link>
+                    <Logo />
                     <h2>About us</h2>
                     <p>Pole Dance Easy Learning is an online pole school for adults who want to learn at their own pace. Every element is hand-drawn and explained with the official IPSF criteria, so you always know what to aim for.</p>
                 </section>

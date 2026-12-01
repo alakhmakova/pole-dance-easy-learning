@@ -1,10 +1,7 @@
 import './Header.css'
 import { useState } from "react";
 import { Link } from "react-router";
-import logoUrl from '../assets/images/logo.svg';
-
-const siteName = "Pole Dance";
-const siteTagline = "Easy Learning";
+import Logo from './Logo';
 
 export default function Header() {
     // true while the menu is open on a phone. On wider screens the menu is always visible
@@ -14,13 +11,7 @@ export default function Header() {
     return (
         <header className="header">
             <div className="container">
-                <Link to="/" className="logo">
-                    <img src={logoUrl} alt="" />
-                    <div className="logo-text">
-                        <p className="site-name">{siteName}</p>
-                        <p className="site-tagline">{siteTagline}</p>
-                    </div>
-                </Link>
+                <Logo />
                 <button
                     type="button"
                     className="menu-btn"

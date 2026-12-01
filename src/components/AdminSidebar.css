@@ -1,0 +1,86 @@
+/* Admin side menu: dark brown band on the left, always visible on wide screens. */
+.admin-sidebar {
+    position: sticky;
+    top: 72px;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: calc(100vh - 72px);
+    padding: 20px 12px 24px;
+    background: var(--band);
+    color: var(--band-text);
+    overflow-y: auto;
+}
+
+.admin-sidebar-group {
+    margin: 0;
+    padding: 0 12px 8px;
+    color: var(--band-muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.admin-nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    color: var(--band-text);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.admin-nav-link:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* The open section: light pill */
+.admin-nav-link.active {
+    background: var(--bg);
+    color: var(--text);
+    font-weight: 700;
+}
+
+/* Log out: transparent outlined pill at the bottom of the menu */
+.admin-logout {
+    margin-top: auto;
+    min-height: 40px;
+    border: 1px solid var(--band-muted);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--band-text);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.admin-logout:hover {
+    border-color: var(--band-text);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* Tablets and phones: the menu becomes a dark strip under the header, Log out on the right. */
+@media (max-width: 860px) {
+    .admin-sidebar {
+        position: static;
+        flex-direction: row;
+        align-items: center;
+        height: auto;
+        padding: 8px 16px;
+        overflow: visible;
+    }
+
+    .admin-sidebar-group {
+        display: none;
+    }
+
+    .admin-logout {
+        margin-top: 0;
+        margin-left: auto;
+        padding: 0 16px;
+    }
+}

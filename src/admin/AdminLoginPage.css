@@ -1,0 +1,144 @@
+/* Admin sign-in page: split screen.
+   Left half: the form on the cream background. Right half: the picture on its own white background. */
+.login-page {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.login-side {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+}
+
+/* Everything on the form side is centred; only the field labels stay left above their fields. */
+.login-box {
+    width: min(400px, 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    text-align: center;
+}
+
+.login-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.login-form h1 {
+    font-size: clamp(32px, 3.4vw, 42px);
+}
+
+.login-lead {
+    margin: -8px 0 4px;
+    color: var(--muted);
+}
+
+/* Error message above the fields, for example after a wrong password. */
+.login-error {
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    background: var(--tint);
+    color: var(--accent-hover);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: left;
+}
+
+.login-field label {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.login-field input {
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid var(--soft);
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+}
+
+.login-field input:focus-visible {
+    outline-offset: 1px;
+}
+
+.login-form .btn {
+    width: 100%;
+    margin-top: 4px;
+    padding-block: 14px;
+}
+
+/* Link back to the site: no underline, the arrow is centred on the text. */
+.login-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.login-back svg {
+    flex: none;
+}
+
+.login-back:hover {
+    color: var(--accent-hover);
+}
+
+/* The picture is never cropped: it shrinks to fit its half. */
+.login-picture {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    background: #FFFFFF;
+    border-left: 1px solid var(--line);
+}
+
+.login-picture img {
+    width: auto;
+    max-height: calc(100dvh - 80px);
+    object-fit: contain;
+}
+
+/* Phones and small tablets: the picture becomes a band on top, the form goes under it. */
+@media (max-width: 760px) {
+    .login-page {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+    }
+
+    .login-picture {
+        order: -1;
+        padding: 16px;
+        border-left: 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .login-picture img {
+        max-height: 32vh;
+    }
+
+    .login-side {
+        align-items: flex-start;
+        padding: 24px 16px 32px;
+    }
+}

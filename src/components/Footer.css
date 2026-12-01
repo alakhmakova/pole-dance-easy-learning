@@ -49,10 +49,6 @@
 }
 
 /* Smaller logo than in the header */
-.footer .logo p {
-    margin: 0;
-}
-
 .footer .logo img {
     width: 34px;
     height: 50px;
