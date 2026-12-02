@@ -34,7 +34,7 @@ Every element has an illustration and is explained with the official IPSF Code o
 ## Technologies
 
 - **React 19** (components, props, state, effects, conditional rendering)
-- **React Router** (`BrowserRouter`, `Routes`, `Link`, `Navigate`, `useParams`)
+- **React Router** (`BrowserRouter`, `Routes`, `Link`, `NavLink`, `Navigate`, `useNavigate`, `useParams`, `Outlet`)
 - **Vite** (development server and build)
 - **Supabase** as the backend: a PostgreSQL database with Row Level Security, used from React with `@supabase/supabase-js`
 - **JavaScript:** `async`/`await`, `fetch`, `Promise.all`, array methods (`map`, `filter`, `find`, `findIndex`, `includes`), `localStorage`
@@ -464,11 +464,13 @@ The site uses several kinds of links. Each one does a different job.
 | Kind | Where in the code | What happens | Page reloads? |
 | --- | --- | --- | --- |
 | `<Link to="/...">` from `react-router` | category cards, element names in the table, breadcrumbs, logo, Previous / next element | Opens another page of the site (another route) | No, React only swaps the page component |
-| `<Navigate to="..." replace />` from `react-router` | `ElementPage.jsx`, element that is not bought | Sends the visitor to another page by itself, without a click | No |
+| `<NavLink to="/...">` from `react-router` | `AdminSidebar.jsx`, the admin menu (Elements) | Works like `Link`, and also adds the class `active` while its page is open, so the menu shows where you are | No |
+| `<Navigate to="..." replace />` from `react-router` | `ElementPage.jsx`, element that is not bought; `AdminLayout.jsx`, admin pages without sign-in | Sends the visitor to another page by itself, without a click | No |
+| `navigate('/...')` from the `useNavigate` hook (`react-router`) | `AdminLoginPage.jsx`, after a successful sign-in; `AdminSidebar.jsx`, after Log out | Opens another page from JavaScript, inside an event handler, after some work is done | No |
 | `<a href="#id">` (hash link) | "Browse categories" in the hero (`#catalog`), "About" and "Contact" in the header (`#about`, `#contact`) | Scrolls to the element with that `id` on the same page | No |
 | `window.scrollTo(0, 0)` in an Effect | `ElementPage.jsx`, when `id` changes | JavaScript scrolls the page to the top | No |
 
-### Link and Navigate: other pages of the site
+### Link, NavLink, Navigate and useNavigate: other pages of the site
 
 - `Link` is written like `<Link to="/category/flexibility">`. In the browser it becomes a normal `<a>`,
   but React Router stops the reload and only shows the new page component. A plain `<a href="/category/flexibility">`
@@ -476,6 +478,24 @@ The site uses several kinds of links. Each one does a different job.
 - `Navigate` is a component, not a link. When React draws it, the address changes at once.
   `replace` means the old address is replaced in the history, so the Back button does not return
   to the locked element and send the visitor away again.
+  The admin part uses it the same way: `AdminLayout` returns `<Navigate to="/admin/login" replace />`
+  when nobody is signed in.
+- `NavLink` is a `Link` that knows whether its page is open. Then it gets the class `active`, and
+  `AdminSidebar.css` styles `.admin-nav-link.active`. The Elements link points to `/admin` without `end`,
+  so it stays active on `/admin/elements/new` and `/admin/elements/:id` too.
+- `useNavigate` is a hook. It returns a function, usually called `navigate`; `navigate('/admin')` opens that page.
+  It is for **JavaScript code**, not for JSX: inside an event handler, after something has finished.
+  Example from `AdminLoginPage.jsx`: `handleSubmit` waits for `signInWithPassword`, and only when there is
+  no error it calls `navigate('/admin')`. A `Link` can not do this, because it moves at once on click,
+  and `<Navigate>` can not be used here either, because it is a component: it works only when React draws it,
+  not when a function calls it.
+  Like every hook, `useNavigate()` is called at the top of the component, and `navigate(...)` is then called in the handler.
+
+  | I need to... | Use |
+  | --- | --- |
+  | let the user click to go to a page | `Link` (or `NavLink` in a menu) |
+  | send the user away while drawing, because of some state | `<Navigate replace />` in the JSX |
+  | go to a page from a handler, after some work (sign in, save, log out) | `navigate()` from `useNavigate` |
 
 ### Hash links: a place on the same page
 
@@ -495,7 +515,8 @@ The site uses several kinds of links. Each one does a different job.
 - Not used yet: `element.scrollIntoView({ behavior: 'smooth' })` scrolls to one element after some action
   (for example after a form is sent). In React the element is usually found with `useRef`.
 
-Read more: [Link](https://reactrouter.com/api/components/Link), [Navigate](https://reactrouter.com/api/components/Navigate),
+Read more: [Link](https://reactrouter.com/api/components/Link), [NavLink](https://reactrouter.com/api/components/NavLink),
+[Navigate](https://reactrouter.com/api/components/Navigate), [useNavigate](https://reactrouter.com/api/hooks/useNavigate),
 [scroll-behavior](https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-behavior),
 [scrollIntoView](https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView),
 [scrollTo](https://developer.mozilla.org/en-US/docs/Web/API/Window/scrollTo).

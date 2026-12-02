@@ -14,9 +14,9 @@ export default function AdminSidebar() {
 
     return (
         <nav className="admin-sidebar" aria-label="Admin sections">
-            <p className="admin-sidebar-group">Lessons</p>
-            {/* NavLink adds the class "active" when its address is open; "end" means only exactly /admin. */}
-            <NavLink to="/admin" end className="admin-nav-link">Elements</NavLink>
+            <p className="admin-sidebar-group">Catalogs</p>
+            {/* NavLink adds the class "active" when its address is open: /admin and every page under it (add, edit). */}
+            <NavLink to="/admin" className="admin-nav-link">Elements</NavLink>
             <button type="button" className="admin-logout" onClick={handleLogout}>Log out</button>
         </nav>
     );

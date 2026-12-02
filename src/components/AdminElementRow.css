@@ -1,0 +1,148 @@
+/* One row of the admin elements table. */
+.admin-row td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+}
+
+.admin-row:last-child td {
+    border-bottom: 0;
+}
+
+/* Element column: small picture next to the name */
+.admin-row-el {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+/* The picture is never cropped: the whole pose stays visible */
+.admin-row-thumb {
+    flex: none;
+    width: 56px;
+    height: 64px;
+    object-fit: contain;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.admin-row-name {
+    color: var(--text);
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.admin-row-name:hover {
+    color: var(--accent);
+}
+
+.admin-row-sub {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* Tech value above the level word */
+.admin-row-tech span {
+    display: block;
+}
+
+.admin-row-value {
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-row-level {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.admin-row-price {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.admin-row-actions {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.admin-small-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    margin-left: 8px;
+    padding: 0 14px;
+    border: 1px solid var(--soft);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.admin-small-btn:hover {
+    border-color: var(--text);
+}
+
+.admin-small-btn-danger {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.admin-small-btn-danger:hover {
+    background: var(--tint);
+    border-color: var(--accent);
+}
+
+/* Phones: the row becomes a card. Picture and name on top, tech value and price under them, buttons at the bottom. */
+@media (max-width: 640px) {
+    .admin-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        margin-bottom: 12px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+    }
+
+    .admin-row td {
+        display: block;
+        border-bottom: 0;
+        padding: 12px;
+    }
+
+    .admin-row-element {
+        grid-column: 1 / -1;
+        padding-bottom: 4px;
+    }
+
+    .admin-row-tech {
+        padding-top: 0;
+    }
+
+    .admin-row-price {
+        padding-top: 0;
+        text-align: right;
+    }
+
+    /* "td" in the selector: it must win over ".admin-row td { display: block }" above */
+    .admin-row td.admin-row-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        gap: 8px;
+        border-top: 1px solid var(--line);
+    }
+
+    .admin-small-btn {
+        flex: 1 1 0;
+        justify-content: center;
+        margin-left: 0;
+    }
+}
