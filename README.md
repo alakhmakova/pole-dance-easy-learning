@@ -30,6 +30,8 @@ Every element has an illustration and is explained with the official IPSF Code o
 - **Loading, error and empty states** for every page that loads data.
 - **Responsive layout** for desktop, tablet and phone, with a menu button on small screens.
 - **About and Contact** in the footer, reachable from the header links on every page.
+- **Admin part** (Project 4, in progress) at `/admin`: sign in, a list of all elements with search and
+  a category filter, and deleting an element. More in [Admin part](#admin-part).
 
 ## Technologies
 
@@ -85,9 +87,11 @@ public/
   images/          category and element pictures (their paths are written in the data)
 src/
   assets/images/   logo, leaves, flowers and other decorations imported by components
-  components/      reusable parts: Header, Footer, Hero, CategoryCard, ElementRow, SearchBox, Filters...
+  admin/           admin pages: AdminLoginPage, AdminLayout (sign-in check), AdminElementsPage, AdminElementFormPage
+  components/      reusable parts: Header, Footer, Logo, Hero, CategoryCard, ElementRow, SearchBox, Filters,
+                   and for the admin part AdminHeader, AdminSidebar, AdminElementRow
   pages/           CatalogPage, CategoryPage, ElementPage (one per route)
-  api.js           loads the data: the newest published release from Supabase
+  api.js           data functions: the newest published release for the site, the draft tables for the admin part
   supabase.js      the Supabase client (project URL and publishable key from .env.local)
   storage.js       reads and saves bought and mastered elements in localStorage
   utils.js         small shared helpers: difficulty level, search match
@@ -224,14 +228,53 @@ one clear goal: **learn the basics of React by building this project.**
        `findIndex` for previous / next element, counting owned and mastered elements;
      - **routing:** routes with a parameter (`/category/:id`), `useParams`, `Link` and `Navigate`.
 
+## Admin part
+
+The admin part is for the people who manage the content of the school. It lives in the same React app,
+under `/admin`, with its own layout: a header with **View site** and **Publish**, and a side menu with
+**Elements** and **Log out**.
+
+### What works now
+
+| Page | What it does |
+| --- | --- |
+| `/admin/login` | Sign in with email and password (Supabase Auth). A wrong password shows "Wrong email or password." New users can not sign up: the admin user is created in the Supabase dashboard |
+| Every `/admin` page | `AdminLayout` checks the session first. Without a sign-in it sends the visitor to `/admin/login` |
+| `/admin` (Elements) | All elements of the **draft**, grouped by category: picture, name, id, category, tech value, level, price. Search by name or id, category buttons with counts, "X of Y shown", a message when nothing matches |
+| Delete | A click on **Delete** asks "Delete?" with **Yes** and **Cancel**. Yes deletes the element in Supabase and removes the row; if it fails, a message appears above the list |
+| Log out | Ends the session and opens the sign-in page |
+
+`/admin/elements/new` and `/admin/elements/:id` already show the element form, but only as a layout:
+it does not load or save anything yet.
+
+### Still to do for the elements
+
+1. **Edit an element:** load it by its id into the form, change the fields, save with `update`, go back to the list.
+2. **Add an element:** the same form, empty, saved with `insert`. The id is the IPSF code, so the form must
+   say clearly when this id already exists.
+3. **Pictures:** upload a new picture to the Supabase Storage bucket `images` and save its address in the element.
+   When a picture is replaced or its element is deleted, the old file should be removed from Storage too.
+4. **IPSF criteria:** add, change and remove criteria rows in the form.
+5. **Order of the elements** inside a category (the `position` column): for example "move up / move down".
+6. **Preview:** see the site for students with the draft, before it is published.
+7. **Publish:** the **Publish** button saves a snapshot of the draft into `releases`, and the header shows when
+   the draft has unpublished changes (`site_state."lastChangeAt"` newer than the newest release).
+8. **Hide instead of delete:** after Publish, a deleted element also disappears for students who already bought it.
+   A "hidden" flag would keep it for them and only remove it from the shop.
+9. **Go back to an earlier version:** every Publish keeps its snapshot in `releases`, so the admin part could
+   publish an older one again if a mistake went live.
+10. **Expired sign-in:** if the session ends while a page is open, the requests fail; the page should then
+    open the sign-in page instead of showing an error.
+
 ## Backend: Supabase
 
 In Project 2 the content lived in JSON files inside the code. For the admin part (Project 4) the data
 has to live outside the code, so that the owner can change it in the browser and the site shows the changes.
 The site now uses [Supabase](https://supabase.com) as its backend:
 
-- **the admin part** (in progress) will sign in, edit a draft of the categories and elements, upload pictures
-  and click **Publish**;
+- **the admin part** signs in and works with a **draft** of the elements (the tables `categories` and `elements`).
+  Now it can list, search, filter and delete elements; editing, adding, pictures and **Publish** are next
+  (see [Admin part](#admin-part));
 - **Publish** saves a snapshot of the draft in the table `releases`;
 - **the site for students** reads the newest release, so it never shows unfinished changes.
 
@@ -267,9 +310,9 @@ As a project for learning the basics of React, I consider this project done. As 
 a business it is far from finished, and much more can be added. I keep my plans for the future of
 the site in a separate document.
 
-**Next step: an admin part (Project 4).** If this were a real business, the owner would not edit
+**Next step: the admin part (Project 4), now in progress.** If this were a real business, the owner would not edit
 the code to add new elements, categories or texts. The owner needs a convenient interface to fill
-the site with content. Building this admin part is my next step and my next school project.
+the site with content. What already works and what is still to do: [Admin part](#admin-part).
 
 ## Credits
 

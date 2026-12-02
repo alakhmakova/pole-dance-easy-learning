@@ -7,7 +7,8 @@ import { getLevel } from '../utils';
 // The name and Edit open the edit page of this element.
 // Delete asks first: the actions cell shows "Delete?" with Yes and Cancel;
 // Yes calls onDelete(element.id), the page deletes the element and removes the row.
-export default function AdminElementRow({ element, categoryName, onDelete }) {
+// Cancel closes the question and calls onCancelDelete, so the page hides an old delete error.
+export default function AdminElementRow({ element, categoryName, onDelete, onCancelDelete }) {
 
     // true while the row waits for "Yes" or "Cancel" after a click on Delete.
     const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -44,7 +45,10 @@ export default function AdminElementRow({ element, categoryName, onDelete }) {
                         <button
                             type="button"
                             className="admin-small-btn"
-                            onClick={() => setConfirmingDelete(false)}
+                            onClick={() => {
+                                setConfirmingDelete(false);
+                                onCancelDelete();
+                            }}
                         >
                             Cancel
                         </button>

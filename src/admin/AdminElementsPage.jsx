@@ -84,6 +84,7 @@ export default function AdminElementsPage() {
             element={element}
             categoryName={getCategoryNameById(element.categoryId)}
             onDelete={handleDelete}
+            onCancelDelete={() => setDeleteError('')}
         />
     );
     const filterButtons = categories.map(cat =>
