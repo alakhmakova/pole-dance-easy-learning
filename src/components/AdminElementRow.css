@@ -101,6 +101,24 @@
     border-color: var(--accent);
 }
 
+/* Delete confirmation: the question, then a filled "Yes" so the final step is clearly different from Delete. */
+.admin-confirm-text {
+    color: var(--accent-hover);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.admin-small-btn-confirm {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.admin-small-btn-confirm:hover {
+    border-color: var(--accent-hover);
+    background: var(--accent-hover);
+}
+
 /* Phones: the row becomes a card. Picture and name on top, tech value and price under them, buttons at the bottom. */
 @media (max-width: 640px) {
     .admin-row {
@@ -144,5 +162,10 @@
         flex: 1 1 0;
         justify-content: center;
         margin-left: 0;
+    }
+
+    /* The question keeps its own width and sits in the middle of the button height. */
+    .admin-confirm-text {
+        align-self: center;
     }
 }

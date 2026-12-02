@@ -1,7 +1,7 @@
 import './AdminElementsPage.css';
 import { Link } from "react-router";
 import AdminElementRow from '../components/AdminElementRow';
-import { getAllCategoriesAdmin, getAllElementsAdmin } from '../api';
+import { deleteElementById, getAllCategoriesAdmin, getAllElementsAdmin } from '../api';
 import { useEffect, useState } from 'react';
 import { matchesSearch } from '../utils';
 
@@ -15,6 +15,9 @@ export default function AdminElementsPage() {
     const [searchText, setSearchText] = useState('');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
+    // Text shown above the table when a delete fails; '' = no message. Separate from error,
+    // because error replaces the whole page with "could not be loaded".
+    const [deleteError, setDeleteError] = useState('');
 
     useEffect(() => {
         let ignore = false;
@@ -43,9 +46,18 @@ export default function AdminElementsPage() {
         }
     }, []);
 
-    // TODO: delete the element in Supabase (deleteElementById), then remove it from the elements state.
-    function handleDelete() {
-
+    // Deletes the element in Supabase, then removes it from the elements state,
+    // so the row disappears without loading the whole list again.
+    async function handleDelete(id) {
+        setDeleteError('');
+        try {
+            await deleteElementById(id);
+            setElements(elements.filter(element => element.id !== id));
+        } catch (err) {
+            // Technical details for the developer (F12 -> Console), a short message for the user.
+            console.error(err);
+            setDeleteError(`Element ${id} could not be deleted. Please try again.`);
+        }
     }
 
     // Returns the name of the category with this id.
@@ -89,6 +101,8 @@ export default function AdminElementsPage() {
                 </div>
                 <Link to="/admin/elements/new" className="btn">Add element</Link>
             </div>
+
+            {deleteError && <p className="admin-alert" role="alert">{deleteError}</p>}
 
             <div className="admin-toolbar">
                 <label className="visually-hidden" htmlFor="admin-search">Search elements</label>

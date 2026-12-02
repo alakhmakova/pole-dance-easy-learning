@@ -96,6 +96,18 @@
     text-align: right;
 }
 
+/* Message when a delete failed: same look as the sign-in error. */
+.admin-alert {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    background: var(--tint);
+    color: var(--accent-hover);
+    font-size: 15px;
+    font-weight: 600;
+}
+
 /* "No elements match your search": one wide cell in the middle of the table. */
 .admin-empty td {
     padding: 48px 16px;

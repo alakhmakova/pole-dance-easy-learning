@@ -241,6 +241,26 @@ then only `api.js` will change again.
 
 Why and how, step by step: [docs/supabase.md](docs/supabase.md).
 
+### A test element for checking Delete
+
+To try **Delete** in the admin part without losing a real element, first add a test element to the draft.
+Supabase dashboard → **SQL Editor** → **New query** → paste → **Run**:
+
+```sql
+insert into elements (id, "categoryId", name, "techValue", price, image, description, position)
+values ('TEST1', 'flexibility', 'Test element (delete me)', 0.1, 4, '/images/elements/f15.jpg', 'Created only to test Delete.', 999);
+```
+
+- It appears at the end of the Flexibility elements on `/admin` (refresh the page), with the id `TEST1`.
+- It goes only into the **draft**: students do not see it unless somebody clicks **Publish** before deleting it.
+- Running the query a second time gives the error `duplicate key value violates unique constraint`:
+  `TEST1` already exists. Delete it first, or change the id in the query (`TEST2`).
+- If the test element is still there after the check, remove it with the same SQL Editor:
+
+```sql
+delete from elements where id = 'TEST1';
+```
+
 ## What's next
 
 As a project for learning the basics of React, I consider this project done. As a real website for
