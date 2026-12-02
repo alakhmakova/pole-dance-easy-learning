@@ -4,6 +4,7 @@ An online pole dance school where adults learn pole elements at their own pace.
 Every element has an illustration and is explained with the official IPSF Code of Points criteria.
 
 - **Live site:** https://pole-dance-easy-learning.vercel.app
+- **Admin part preview** (branch `admin`, sign-in needed): https://pole-dance-easy-git-08310a-anastasiyalakhmakova-5549s-projects.vercel.app/admin
 - **Repository:** https://github.com/alakhmakova/pole-dance-easy-learning
 
 ![Home page on a desktop screen](docs/screenshots/home-desktop.png)
