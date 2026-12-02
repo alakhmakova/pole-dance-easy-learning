@@ -14,6 +14,8 @@ async function getPublished() {
 
     if (error) throw error;
 
+    // With .single() data is ONE row as an object: { siteData: {...} }.
+    // The function needs only the value of the siteData column, so it returns data.siteData, not the whole row.
     return data.siteData;
 
 }
@@ -38,6 +40,48 @@ export async function getElements(categoryId) {
 // "Not found" is not an error here: CategoryPage checks for undefined and shows the message.
 export async function getCategory(id) {
     return (await getCategories()).find(category => category.id === id);
+}
+
+// Admin part: loads ALL rows of the draft table elements (not the published release), grouped by category.
+export async function getAllElementsAdmin() {
+    const { data, error } = await supabase
+        .from('elements')                             // which table
+        .select('*')                                  // which columns ('*' = all)
+        .order('categoryId', { ascending: true })     // category id A-Z
+        .order('position', { ascending: true });      // order on the site for the users
+
+    if (error) throw error;
+
+    // Without .single() data is an ARRAY of rows: [{ id, categoryId, name, ... }, ...].
+    // The page needs every row with all its columns, so the function returns data as it is.
+    // (data.columnName is only for one row from .single(); an array has no columns of its own.)
+    return data;
+}
+
+// Admin part: loads ALL rows of the draft table categories (not the published release), sorted by position (the order on the customer's site).
+export async function getAllCategoriesAdmin() {
+    const { data, error } = await supabase
+        .from('categories')                             // which table
+        .select('*')                                    // which columns ('*' = all)
+        .order('position', { ascending: true });        // order on the site for the users
+
+    if (error) throw error;
+
+    // Without .single() data is an ARRAY of rows: [{ id, name, description, ... }, ...].
+    // The page needs every row with all its columns, so the function returns data as it is.
+    // (data.columnName is only for one row from .single(); an array has no columns of its own.)
+    return data;
+}
+
+// Admin part: deletes one element from the draft table elements by its id.
+// Returns nothing: if there is no error, the element is deleted.
+export async function deleteElementById(elementId) {
+    const { error } = await supabase
+        .from('elements')                             // which table
+        .delete()                                     // delete rows
+        .eq('id', elementId);                         // only the row with this id
+
+    if (error) throw error;
 }
 
 // Old versions (before Supabase): loading the data from the JSON files in public/data with fetch.

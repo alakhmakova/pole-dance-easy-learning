@@ -96,6 +96,12 @@
     text-align: right;
 }
 
+/* "No elements match your search": one wide cell in the middle of the table. */
+.admin-empty td {
+    padding: 48px 16px;
+    text-align: center;
+}
+
 /* Phones: no table heading, every row becomes a card (see AdminElementRow.css). */
 @media (max-width: 640px) {
     .admin-table,
@@ -109,6 +115,18 @@
 
     .admin-table thead {
         display: none;
+    }
+
+    /* The message becomes a card too, like the rows. */
+    .admin-empty,
+    .admin-empty td {
+        display: block;
+    }
+
+    .admin-empty td {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
     }
 
     .admin-search {

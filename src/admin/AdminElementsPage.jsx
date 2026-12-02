@@ -1,31 +1,109 @@
 import './AdminElementsPage.css';
 import { Link } from "react-router";
 import AdminElementRow from '../components/AdminElementRow';
+import { getAllCategoriesAdmin, getAllElementsAdmin } from '../api';
+import { useEffect, useState } from 'react';
+import { matchesSearch } from '../utils';
 
 // Admin list of all elements (draft): search, category filter, table with Edit and Delete.
-// Layout only: the texts, counts and rows are fixed examples, nothing is loaded yet.
+// Loads the draft elements and categories from Supabase; search and category buttons choose which rows are shown.
 export default function AdminElementsPage() {
+
+    const [elements, setElements] = useState([]);
+    const [categories, setCategories] = useState([]);
+    const [selectedCategoryId, setSelectedCategoryId] = useState('All'); // selected category filter: 'All' or a category id
+    const [searchText, setSearchText] = useState('');
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(false);
+
+    useEffect(() => {
+        let ignore = false;
+        // Each setter runs only if this request is still the current one (ignore is false).
+        Promise.all([getAllCategoriesAdmin(), getAllElementsAdmin()])
+            .then(([loadedCategories, loadedElements]) => {
+                if (!ignore) {
+                    setCategories(loadedCategories);
+                    setElements(loadedElements);
+                }
+            })
+            .catch(err => {
+                // Technical details for the developer (F12 -> Console), do not show them to the user on the screen
+                console.error(err);
+                if (!ignore) setError(true);
+            })
+            .finally(() => {
+                if (!ignore) setLoading(false);
+            });
+
+        // Cleanup: React calls this function when the page is closed.
+        // ignore = true marks the request as outdated, so a late response
+        // does not update the state of a page that is no longer shown.
+        return () => {
+            ignore = true;
+        }
+    }, []);
+
+    // TODO: delete the element in Supabase (deleteElementById), then remove it from the elements state.
+    function handleDelete() {
+
+    }
+
+    // Returns the name of the category with this id.
+    // If there is no such category, find gives undefined: ?. then returns undefined instead of an error,
+    // and ?? shows the id itself, so the row is never empty and the page does not crash.
+    function getCategoryNameById(id) {
+        const categoryById = categories.find(cat => cat.id === id);
+        return categoryById?.name ?? id;
+    }
+
+
+    // No <main> here: AdminLayout already wraps every admin page in <main>.
+    if (loading) return <p className='status-message'>Loading...</p>;
+    // Short message for the user, without technical details
+    if (error) return <p className='status-message'>Elements could not be loaded.</p>;
+
+    // Elements shown in the table: the name or the id contains the search text,
+    // and the category matches the chosen button ('All' shows every category).
+
+    const visibleElements = elements.filter(element => (matchesSearch(element.name, searchText) || matchesSearch(element.id, searchText)) && (selectedCategoryId === 'All' || element.categoryId === selectedCategoryId));
+    const listElements = visibleElements.map(element =>
+        <AdminElementRow
+            key={element.id}
+            element={element}
+            categoryName={getCategoryNameById(element.categoryId)}
+            onDelete={handleDelete}
+        />
+    );
+    const filterButtons = categories.map(cat =>
+        <button type="button" className="admin-chip" aria-pressed={selectedCategoryId === cat.id} onClick={() => setSelectedCategoryId(cat.id)} key={cat.id}>
+            {cat.name} ({elements.filter(e => e.categoryId === cat.id).length})
+        </button>
+    );
+
     return (
         <>
             <div className="admin-head">
                 <div>
                     <h1>Elements</h1>
-                    <p>24 of 24 shown. Students see them in the table on each category page.</p>
+                    <p>{visibleElements.length} of {elements.length} shown. Students see the changes after Publish.</p>
                 </div>
                 <Link to="/admin/elements/new" className="btn">Add element</Link>
             </div>
 
             <div className="admin-toolbar">
                 <label className="visually-hidden" htmlFor="admin-search">Search elements</label>
-                <input type="search" id="admin-search" className="admin-search" placeholder="Search by name or ID" />
+                <input
+                    type="search"
+                    id="admin-search"
+                    className="admin-search"
+                    placeholder="Search by name or ID"
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)} />
             </div>
 
             <div className="admin-chips" role="group" aria-label="Filter by category">
-                <button type="button" className="admin-chip" aria-pressed="true">All (24)</button>
-                <button type="button" className="admin-chip" aria-pressed="false">Flexibility (8)</button>
-                <button type="button" className="admin-chip" aria-pressed="false">Strength (8)</button>
-                <button type="button" className="admin-chip" aria-pressed="false">Spins on static pole (0)</button>
-                <button type="button" className="admin-chip" aria-pressed="false">Spins on spinning pole (8)</button>
+                <button type="button" className="admin-chip" aria-pressed={selectedCategoryId === 'All'} onClick={() => setSelectedCategoryId('All')}>All ({elements.length})</button>
+                {filterButtons}
             </div>
 
             <table className="admin-table">
@@ -37,10 +115,15 @@ export default function AdminElementsPage() {
                         <th scope="col" className="admin-col-actions">Actions</th>
                     </tr>
                 </thead>
+                {/* A table may hold only rows, so the message is one row with one cell across all 4 columns. */}
                 <tbody>
-                    <AdminElementRow />
-                    <AdminElementRow />
-                    <AdminElementRow />
+                    {visibleElements.length === 0 ? (
+                        <tr className="admin-empty">
+                            <td colSpan={4} className="status-message">No elements match your search.</td>
+                        </tr>
+                    ) : (
+                        listElements
+                    )}
                 </tbody>
             </table>
         </>

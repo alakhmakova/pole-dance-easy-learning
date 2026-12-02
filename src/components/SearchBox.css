@@ -39,13 +39,6 @@
     color: var(--muted);
 }
 
-/* Hides the browser's own blue clear button (x) of type="search" in Chrome, Edge and Safari:
-   it does not match the colours of the site and is not in the mockup. */
-.search input::-webkit-search-cancel-button {
-    -webkit-appearance: none;
-    appearance: none;
-}
-
 /* Keyboard focus: the outline goes around the whole box instead of the hidden input outline. */
 .search:focus-within {
     outline: 2px solid var(--accent);

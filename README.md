@@ -270,6 +270,8 @@ More documentation:
 - [Supabase: why the site has a backend, setup and the changes in api.js](docs/supabase.md)
 - [Routing: why BrowserRouter, and Link instead of a](docs/routing.md)
 - [How to decide what goes into state](docs/deciding-state.md)
+- [How to build search and filters](docs/search-and-filters.md)
+- [Handling undefined and null](docs/undefined-and-null.md)
 - [Learning log: documentation behind each commit](docs/learning-log.md)
 - [Event handlers: passing a function, not calling it](docs/event-handlers.md)
 
